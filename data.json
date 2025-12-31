@@ -1,0 +1,15 @@
+{
+  "products": {
+    "atlas": {
+      "clients": 0,
+      "leads": 0,
+      "revenue": 0
+    },
+    "pinball": {
+      "installs": 0,
+      "dau": 0,
+      "mau": 0,
+      "iap": 0
+    }
+  }
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ATLAS Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{background:#020617;color:#fff;font-family:Arial;margin:0;padding:20px}
+.card{background:#0f172a;border-radius:16px;padding:16px;margin:12px 0}
+.row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.row{grid-template-columns:1fr 1fr}}
+a{color:#93c5fd}
+</style></head><body>
+
+<h2>📊 ATLAS Dashboard</h2>
+<div><a href="/">← Retour</a></div>
+
+<div class="row">
+  <div class="card"><canvas id="eventsChart"></canvas></div>
+  <div class="card"><canvas id="pinballChart"></canvas></div>
+</div>
+
+<div class="card"><canvas id="moneyChart"></canvas></div>
+
+<script>
+async function getJSON(url){
+  const r = await fetch(url);
+  if(!r.ok){ document.body.innerHTML="ACCESS DENIED (login admin)"; throw new Error("no"); }
+  return r.json();
+}
+
+function groupByMinute(logs, prefix){
+  const map = new Map();
+  for(const e of logs){
+    if(prefix && !e.event.startsWith(prefix)) continue;
+    const minute = e.time.slice(0,16); // YYYY-MM-DDTHH:MM
+    map.set(minute,(map.get(minute)||0)+1);
+  }
+  const labels=[...map.keys()].sort();
+  return {labels, values: labels.map(k=>map.get(k))};
+}
+
+async function run(){
+  const logs = await getJSON("/api/admin/logs");
+  const status = await getJSON("/api/status");
+
+  // Events chart (atlas actions)
+  const atlas = groupByMinute(logs,"atlas_");
+  new Chart(document.getElementById("eventsChart"),{
+    type:"line",
+    data:{labels:atlas.labels,datasets:[{label:"ATLAS events / min",data:atlas.values}]}
+  });
+
+  // Pinball chart (pinball actions)
+  const pin = groupByMinute(logs,"pinball_");
+  new Chart(document.getElementById("pinballChart"),{
+    type:"line",
+    data:{labels:pin.labels,datasets:[{label:"PINBALL events / min",data:pin.values}]}
+  });
+
+  // Money snapshot chart (simple bar)
+  const m = status.atlas.revenue;
+  const iap = status.pinball.iap;
+  new Chart(document.getElementById("moneyChart"),{
+    type:"bar",
+    data:{
+      labels:["ATLAS Revenue","Pinball IAP"],
+      datasets:[{label:"€",data:[m,iap]}]
+    }
+  });
+}
+
+run();
+</script></body></html>

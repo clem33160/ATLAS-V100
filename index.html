@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ATLAS</title>
+<style>
+body{background:#020617;color:#fff;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh}
+.card{background:#0f172a;padding:25px;border-radius:16px;width:360px;text-align:center}
+button{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:none}
+.adminbtn{background:#14532d;color:white}
+.reset{background:#7f1d1d;color:white}
+.small{opacity:.8;font-size:12px;margin-top:10px}
+a{color:#93c5fd}
+</style></head><body>
+
+<div class="card">
+<h2>💰 ATLAS</h2>
+<div id="out"></div>
+
+<div id="admin" style="display:none">
+<button onclick="a('client')">+ Client</button>
+<button onclick="a('lead')">+ Lead</button>
+<button onclick="a('revenue')">+ 1000€</button>
+
+<hr style="opacity:.2">
+
+<button onclick="p('install')">+ Install</button>
+<button onclick="p('dau')">+ DAU</button>
+<button onclick="p('mau')">+ MAU</button>
+<button onclick="p('iap')">+ IAP</button>
+
+<hr style="opacity:.2">
+
+<button onclick="exportCSV()">EXPORT CSV</button>
+<button onclick="goDash()">DASHBOARD</button>
+<button class="reset" onclick="resetAll()">RESET</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<button class="adminbtn" onclick="login()">Admin Login</button>
+
+<div class="small">
+API publique: <a href="/api/public/status">/api/public/status</a>
+</div>
+</div>
+
+<script>
+async function load(){
+  const r = await fetch("/api/status");
+  const d = await r.json();
+
+  out.innerHTML = `
+  Clients: ${d.atlas.clients}<br>
+  Leads: ${d.atlas.leads}<br>
+  Revenue: ${d.atlas.revenue}€<br>
+  Conversion: ${d.atlas.conversion}%<br>
+  ARPU: ${d.atlas.arpu}€<hr>
+  <b>PinballArcadeForever</b><br>
+  Installs: ${d.pinball.installs}<br>
+  DAU: ${d.pinball.dau}<br>
+  MAU: ${d.pinball.mau}<br>
+  IAP: ${d.pinball.iap}€`;
+
+  document.getElementById("admin").style.display = d.admin ? "block" : "none";
+}
+
+const post = (u,b) =>
+  fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})
+  .then(load);
+
+const a = t => post("/api/atlas",{type:t});
+const p = a => post("/api/pinball",{action:a});
+const resetAll = () => post("/api/reset",{});
+
+const login = () => post("/api/login",{password:prompt("password")});
+const logout = () => post("/api/logout",{});
+
+const exportCSV = () => window.location="/api/export";
+const goDash = () => window.location="/dashboard";
+
+load();
+</script></body></html>

@@ -1,0 +1,20 @@
+pe === "client") atlas.clients += 1;
+  if (type === "lead") atlas.leads += 1;
+  if (type === "revenue") atlas.revenue += 1000;
+
+  res.json(atlas);
+});
+
+// ==================
+// FRONT
+// ==================
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// ==================
+// START
+// ==================
+app.listen(PORT, () => {
+  console.log(`💰 ATLAS V100 ONLINE → http://127.0.0.1:${PORT}`);
+});
